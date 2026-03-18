@@ -1,0 +1,14 @@
+{{define "content"}}
+<h1>User Profile <span style="font-size:0.7em;color:#c00;">[VULN: IDOR — no ownership check]</span></h1>
+<p>Try changing <code>?id=1</code> to <code>?id=2</code> or <code>?id=3</code></p>
+{{if .User}}
+<table>
+  <tr><th>Field</th><th>Value</th></tr>
+  <tr><td>ID</td><td>{{.User.ID}}</td></tr>
+  <tr><td>Username</td><td>{{.User.Username}}</td></tr>
+  <tr><td>Email</td><td>{{.User.Email}}</td></tr>
+  <tr><td>Role</td><td>{{.User.Role}}</td></tr>
+  <tr><td>Notes</td><td>{{.User.Notes}}</td></tr>
+</table>
+{{else}}<p>User not found.</p>{{end}}
+{{end}}

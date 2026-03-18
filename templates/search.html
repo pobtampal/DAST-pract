@@ -1,0 +1,19 @@
+{{define "content"}}
+<h1>User Search <span style="font-size:0.7em;color:#c00;">[VULN: SQL Injection]</span></h1>
+<p>Try: <code>' OR '1'='1</code> to dump all users.</p>
+<form method="get">
+  <input name="q" value="{{.Query}}" placeholder="Search username...">
+  <button type="submit">Search</button>
+</form>
+{{if .Query}}
+<p>Query: <code>SELECT * FROM users WHERE username = '{{.Query}}'</code></p>
+{{end}}
+{{if .Results}}
+<table>
+  <tr><th>ID</th><th>Username</th><th>Role</th><th>Email</th></tr>
+  {{range .Results}}
+  <tr><td>{{.ID}}</td><td>{{.Username}}</td><td>{{.Role}}</td><td>{{.Email}}</td></tr>
+  {{end}}
+</table>
+{{else if .Query}}<p>No results.</p>{{end}}
+{{end}}

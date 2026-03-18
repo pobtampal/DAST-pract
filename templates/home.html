@@ -1,0 +1,15 @@
+{{define "content"}}
+<h1>DAST Practice App</h1>
+<p>This app is <strong>intentionally vulnerable</strong>. Use it to practice dynamic security testing.</p>
+{{if .Session.Username}}<p>Logged in as: <strong>{{.Session.Username}}</strong> ({{.Session.Role}}) | <a href="/logout">Logout</a></p>{{end}}
+
+<h2>Posts</h2>
+{{range .Posts}}
+<div style="border:1px solid #ddd; padding:1rem; margin:0.5rem 0;">
+  <h3>{{.Title}}</h3>
+  <!-- VULN: stored XSS — content rendered unescaped -->
+  <p>{{.Content | unescaped}}</p>
+  <small>by {{.Author}}</small>
+</div>
+{{end}}
+{{end}}

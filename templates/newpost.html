@@ -1,0 +1,11 @@
+{{define "content"}}
+<h1>New Post <span style="font-size:0.7em;color:#c00;">[VULN: Stored XSS — content rendered unescaped]</span></h1>
+<p>Try content: <code>&lt;script&gt;alert('XSS')&lt;/script&gt;</code> or <code>&lt;img src=x onerror=alert(1)&gt;</code></p>
+<form method="post">
+  <label>Title</label>
+  <input name="title" placeholder="Post title">
+  <label>Content (HTML allowed)</label>
+  <textarea name="content" rows="5" placeholder="Post content..."></textarea>
+  <button type="submit">Publish</button>
+</form>
+{{end}}

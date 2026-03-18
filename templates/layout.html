@@ -1,0 +1,38 @@
+{{define "layout"}}<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>DAST Practice App</title>
+  <!-- No CSP, X-Frame-Options, or other security headers intentionally -->
+  <style>
+    body { font-family: sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    nav a { margin-right: 1rem; }
+    .vuln-label { background: #ffeeba; border: 1px solid #ffc107; padding: 2px 6px; border-radius: 4px; font-size: 0.8em; }
+    pre { background: #f4f4f4; padding: 1rem; overflow: auto; }
+    input, textarea { width: 100%; box-sizing: border-box; margin: 4px 0; padding: 6px; }
+    button { padding: 6px 16px; cursor: pointer; }
+    table { border-collapse: collapse; width: 100%; }
+    td, th { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+  </style>
+</head>
+<body>
+<nav>
+  <a href="/">Home</a>
+  <a href="/search">Search <span class="vuln-label">SQLi</span></a>
+  <a href="/greet?name=World">Greet <span class="vuln-label">XSS</span></a>
+  <a href="/post/new">New Post <span class="vuln-label">Stored XSS</span></a>
+  <a href="/profile?id=1">Profile <span class="vuln-label">IDOR</span></a>
+  <a href="/ping">Ping <span class="vuln-label">CMDi</span></a>
+  <a href="/fetch">Fetch <span class="vuln-label">SSRF</span></a>
+  <a href="/file?name=readme.txt">File <span class="vuln-label">Path Traversal</span></a>
+  <a href="/upload">Upload <span class="vuln-label">Insecure Upload</span></a>
+  <a href="/redirect?to=/">Redirect <span class="vuln-label">Open Redirect</span></a>
+  <a href="/api/users">API <span class="vuln-label">Data Exposure</span></a>
+  <a href="/xml">XML <span class="vuln-label">XXE</span></a>
+  <a href="/login">Login</a>
+</nav>
+<hr>
+{{template "content" .}}
+</body>
+</html>
+{{end}}

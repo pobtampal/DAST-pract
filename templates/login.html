@@ -1,0 +1,12 @@
+{{define "content"}}
+<h1>Login <span style="font-size:0.7em;color:#c00;">[VULN: Broken Auth — no rate limiting, predictable session token]</span></h1>
+<p>Default creds: <code>admin / admin123</code> &nbsp; <code>alice / password</code> &nbsp; <code>bob / 123456</code></p>
+{{if .Error}}<p style="color:red;">{{.Error}}</p>{{end}}
+<form method="post">
+  <label>Username</label>
+  <input name="username" autocomplete="off">
+  <label>Password</label>
+  <input name="password" type="password">
+  <button type="submit">Login</button>
+</form>
+{{end}}

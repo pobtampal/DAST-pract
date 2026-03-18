@@ -1,0 +1,13 @@
+{{define "content"}}
+<h1>URL Fetcher <span style="font-size:0.7em;color:#c00;">[VULN: SSRF]</span></h1>
+<p>Try: <code>http://169.254.169.254/latest/meta-data/</code> (AWS metadata) or <code>http://localhost:8080/api/users</code></p>
+<form method="post">
+  <label>URL to fetch</label>
+  <input name="url" value="{{.URL}}" placeholder="http://...">
+  <button type="submit">Fetch</button>
+</form>
+{{if .Body}}
+<h3>Response</h3>
+<pre>{{.Body}}</pre>
+{{end}}
+{{end}}

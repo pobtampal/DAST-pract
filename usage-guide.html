@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DAST-pract — Usage Guide</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      line-height: 1.7;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #1a1f2e 0%, #0f1117 100%);
+      border-bottom: 1px solid #1e293b;
+      padding: 48px 40px 40px;
+    }
+    .header-inner { max-width: 900px; margin: 0 auto; }
+    .badge {
+      display: inline-block;
+      background: #dc2626;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 4px;
+      margin-bottom: 16px;
+    }
+    header h1 {
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 10px;
+    }
+    header h1 span { color: #38bdf8; }
+    header p {
+      font-size: 1.05rem;
+      color: #94a3b8;
+      max-width: 600px;
+    }
+
+    /* ── Nav ── */
+    nav {
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      padding: 0 40px;
+    }
+    nav ul {
+      max-width: 900px;
+      margin: 0 auto;
+      list-style: none;
+      display: flex;
+      gap: 4px;
+    }
+    nav a {
+      display: block;
+      padding: 14px 16px;
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border-bottom: 2px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    nav a:hover, nav a.active {
+      color: #38bdf8;
+      border-bottom-color: #38bdf8;
+    }
+
+    /* ── Main ── */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 48px 40px;
+    }
+
+    /* ── Sections ── */
+    section { margin-bottom: 56px; }
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h2 .icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background: #0ea5e9;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin: 24px 0 10px;
+    }
+    p { color: #94a3b8; margin-bottom: 12px; }
+
+    /* ── Steps ── */
+    .steps { display: flex; flex-direction: column; gap: 16px; }
+    .step {
+      display: flex;
+      gap: 16px;
+      background: #1a1f2e;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 20px 22px;
+      transition: border-color 0.2s;
+    }
+    .step:hover { border-color: #334155; }
+    .step-num {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      background: #0ea5e9;
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+    .step-content h4 { font-size: 0.95rem; font-weight: 600; color: #f1f5f9; margin-bottom: 6px; }
+    .step-content p { margin: 0; font-size: 0.9rem; }
+
+    /* ── Code blocks ── */
+    .code-block {
+      background: #0a0d14;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 14px 0;
+    }
+    .code-block-header {
+      background: #1a1f2e;
+      padding: 8px 16px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #64748b;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      border-bottom: 1px solid #1e293b;
+    }
+    .code-block pre {
+      padding: 16px 18px;
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+      font-size: 0.88rem;
+      line-height: 1.8;
+      overflow-x: auto;
+      color: #e2e8f0;
+    }
+    .code-block pre .comment { color: #475569; }
+    .code-block pre .cmd { color: #38bdf8; }
+    .code-block pre .flag { color: #a78bfa; }
+    .code-block pre .string { color: #34d399; }
+    .code-block pre .output { color: #64748b; }
+
+    /* ── Cards grid ── */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #1a1f2e;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 22px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .card:hover { border-color: #334155; transform: translateY(-2px); }
+    .card-icon { font-size: 1.6rem; margin-bottom: 12px; }
+    .card h4 { font-size: 0.95rem; font-weight: 600; color: #f1f5f9; margin-bottom: 6px; }
+    .card p { font-size: 0.88rem; margin: 0; }
+
+    /* ── Callout ── */
+    .callout {
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin: 16px 0;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .callout.info { background: #0c1a2e; border: 1px solid #1d4ed8; }
+    .callout.warn { background: #1c1209; border: 1px solid #b45309; }
+    .callout.danger { background: #1c0a0a; border: 1px solid #b91c1c; }
+    .callout-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+    .callout p { margin: 0; font-size: 0.9rem; }
+    .callout.info p { color: #93c5fd; }
+    .callout.warn p { color: #fcd34d; }
+    .callout.danger p { color: #fca5a5; }
+
+    /* ── Table ── */
+    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid #1e293b; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    thead th {
+      background: #1a1f2e;
+      color: #64748b;
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 12px 16px;
+      text-align: left;
+    }
+    tbody tr { border-top: 1px solid #1e293b; }
+    tbody tr:hover { background: #1a1f2e; }
+    tbody td { padding: 12px 16px; color: #94a3b8; vertical-align: top; }
+    tbody td:first-child { color: #e2e8f0; font-weight: 500; }
+    code {
+      background: #0a0d14;
+      border: 1px solid #1e293b;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.82rem;
+      color: #38bdf8;
+    }
+
+    /* ── Report output preview ── */
+    .report-preview {
+      background: #0a0d14;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 20px 22px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.85rem;
+      line-height: 2;
+    }
+    .rp-pass { color: #22c55e; }
+    .rp-fail { color: #ef4444; }
+    .rp-info { color: #f59e0b; }
+    .rp-head { color: #38bdf8; }
+    .rp-dim  { color: #475569; }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid #1e293b;
+      text-align: center;
+      padding: 32px 40px;
+      color: #475569;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="badge">Internal — Security Training</div>
+    <h1>DAST-pract <span>Usage Guide</span></h1>
+    <p>Step-by-step instructions for running the dynamic application security testing scanner against the practice web application.</p>
+  </div>
+</header>
+
+<nav>
+  <ul>
+    <li><a href="usage-guide.html" class="active">Usage Guide</a></li>
+    <li><a href="how-it-works.html">How It Works</a></li>
+  </ul>
+</nav>
+
+<main>
+
+  <!-- ── Prerequisites ── -->
+  <section id="prerequisites">
+    <h2><span class="icon">🔧</span> Prerequisites</h2>
+    <p>Before running a scan, make sure the following are in place.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-icon">🐹</div>
+        <h4>Go 1.21+</h4>
+        <p>Required to compile and run the target application and the Go-based test suite.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🌀</div>
+        <h4>curl</h4>
+        <p>Used by the Bash scanner script to send HTTP requests. Ships by default on macOS and most Linux distros.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🗂️</div>
+        <h4>Project cloned</h4>
+        <p>The <code>DAST-pract</code> repository must be present and you must be in the project root.</p>
+      </div>
+    </div>
+    <div class="cards" style="margin-top:16px;">
+      <div class="card">
+        <div class="card-icon">🕵️</div>
+        <h4>Nikto <span style="color:#22c55e;font-size:0.8rem;font-weight:600;">Installed</span></h4>
+        <p>Web server scanner. Checks for outdated software, dangerous HTTP methods, default credentials, and more.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">💉</div>
+        <h4>sqlmap <span style="color:#22c55e;font-size:0.8rem;font-weight:600;">Installed</span></h4>
+        <p>Automated SQL injection detection and exploitation tool. Runs against the <code>/search</code> endpoint.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">⚡</div>
+        <h4>OWASP ZAP <span style="color:#22c55e;font-size:0.8rem;font-weight:600;">Installed</span></h4>
+        <p>Full web application scanner with spidering. Produces a severity-rated HTML report via <code>zap-cli</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Step-by-step ── -->
+  <section id="quickstart">
+    <h2><span class="icon">🚀</span> Quickstart — Run Your First Scan</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Open a terminal and navigate to the project</h4>
+          <p>All commands below are run from the <code>DAST-pract/</code> root directory.</p>
+          <div class="code-block">
+            <div class="code-block-header">Shell</div>
+            <pre><span class="cmd">cd</span> DAST-pract</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Start the vulnerable target application</h4>
+          <p>This launches the practice web app on <strong>http://localhost:8080</strong>. Leave this terminal window running.</p>
+          <div class="code-block">
+            <div class="code-block-header">Terminal 1 — Target App</div>
+            <pre><span class="cmd">go run</span> main.go
+<span class="output">DAST Practice App running at http://localhost:8080
+WARNING: Intentionally vulnerable. Do NOT expose publicly.</span></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>Run the DAST scanner</h4>
+          <p>Open a second terminal and choose one of the two scan methods below.</p>
+
+          <h3>Option A — Bash script (recommended — produces timestamped reports)</h3>
+          <div class="code-block">
+            <div class="code-block-header">Terminal 2 — Bash Scanner</div>
+            <pre><span class="cmd">./dast_scan.sh</span>                          <span class="comment"># scan localhost:8080 (default)</span>
+<span class="cmd">./dast_scan.sh</span> <span class="string">http://staging.example.com:8080</span>  <span class="comment"># scan any URL</span></pre>
+          </div>
+          <div class="callout warn" style="margin-top:10px;">
+            <span class="callout-icon">⏱️</span>
+            <p>The Nikto scan runs last and takes approximately <strong>5 minutes</strong>. The HTML report is saved at the end of the full scan.</p>
+          </div>
+
+          <h3>Option B — Go test suite</h3>
+          <div class="code-block">
+            <div class="code-block-header">Terminal 2 — Go Tests</div>
+            <pre><span class="cmd">go test</span> <span class="flag">-v -run</span> DAST ./...              <span class="comment"># run all DAST tests verbosely</span></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h4>Review the scan output</h4>
+          <p>Results appear immediately in the terminal. Each check is marked <strong style="color:#22c55e">PASS</strong> or <strong style="color:#ef4444">FAIL</strong>.</p>
+          <div class="report-preview">
+            <span class="rp-head">━━━ 1. SQL Injection ━━━</span><br>
+            <span class="rp-fail">[FAIL]</span> SQLi: OR-based payload dumps all users<br>
+            <span class="rp-pass">[PASS]</span> SQLi: normal query correctly scoped<br>
+            <span class="rp-head">━━━ 2. Reflected XSS ━━━</span><br>
+            <span class="rp-fail">[FAIL]</span> Reflected XSS: &lt;script&gt; tag reflected unescaped<br>
+            <span class="rp-fail">[FAIL]</span> Reflected XSS: img onerror reflected unescaped<br>
+            <span class="rp-dim">...</span><br>
+            <span class="rp-head">━━━ Optional: External Tools ━━━</span><br>
+            <span class="rp-info">[INFO]</span> Running Nikto scan (output → ./dast-reports/nikto.txt)...<br>
+            <span class="rp-info">[INFO]</span> Running sqlmap on /search (output → ./dast-reports/sqlmap/)...<br>
+            <span class="rp-info">[INFO]</span> Running OWASP ZAP baseline scan (output → ./dast-reports/zap.html)...<br>
+            Report saved → <span class="rp-info">./dast-reports/scan_2026-03-18_19-04-21.html</span><br>
+            <span class="rp-dim">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span><br>
+            Results: <span class="rp-pass">3 passed</span>, <span class="rp-fail">21 failed</span><br>
+            Reports: <span class="rp-info">./dast-reports/</span><br>
+            <span class="rp-dim">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <h4>Open the report folder</h4>
+          <p>Each scan run creates a <code>dast-reports/</code> folder containing detailed output files. A new report is generated for every scan so past results are never overwritten.</p>
+          <div class="code-block">
+            <div class="code-block-header">Shell</div>
+            <pre><span class="cmd">open</span> dast-reports/         <span class="comment"># macOS — open in Finder</span>
+<span class="cmd">ls</span>   dast-reports/         <span class="comment"># list report files</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Scan methods compared ── -->
+  <section id="methods">
+    <h2><span class="icon">⚖️</span> Scan Methods Compared</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Bash Script (<code>dast_scan.sh</code>)</th>
+            <th>Go Test Suite (<code>go test</code>)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>HTML report output</td><td>✅ Timestamped <code>scan_*.html</code> per run</td><td>Terminal output only</td></tr>
+          <tr><td>External tool integration</td><td>✅ Nikto, sqlmap, OWASP ZAP (active)</td><td>No</td></tr>
+          <tr><td>Custom target URL</td><td>✅ Pass as argument</td><td>Hardcoded to localhost:8080</td></tr>
+          <tr><td>CI/CD friendly</td><td>✅ Exit code 0/1</td><td>✅ Go test exit code</td></tr>
+          <tr><td>Verbose per-check output</td><td>✅ Color-coded</td><td>✅ With <code>-v</code> flag</td></tr>
+          <tr><td>Dependency</td><td>curl + bash</td><td>Go toolchain</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ── Report output ── -->
+  <section id="reports">
+    <h2><span class="icon">📄</span> Understanding Reports</h2>
+    <p>The Bash script saves a timestamped HTML report for every scan run inside <code>./dast-reports/</code>. All files below are generated automatically — no extra steps needed.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>File</th><th>Contents</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>scan_YYYY-MM-DD_HH-MM-SS.html</code></td>
+            <td>Full HTML dashboard with pass/fail summary, progress bar, and per-check results table. Generated on every scan.</td>
+            <td style="color:#22c55e;font-weight:600;">Always generated</td>
+          </tr>
+          <tr>
+            <td><code>nikto.txt</code></td>
+            <td>Nikto web-server vulnerability scan — checks for outdated software, dangerous HTTP methods, default credentials, and more.</td>
+            <td style="color:#22c55e;font-weight:600;">Active</td>
+          </tr>
+          <tr>
+            <td><code>sqlmap/</code></td>
+            <td>sqlmap analysis of the <code>/search</code> endpoint for injectable parameters, database type detection, and data extraction proofs.</td>
+            <td style="color:#22c55e;font-weight:600;">Active</td>
+          </tr>
+          <tr>
+            <td><code>zap.html</code></td>
+            <td>OWASP ZAP baseline scan report — spidered crawl with severity-rated findings rendered in HTML.</td>
+            <td style="color:#22c55e;font-weight:600;">Active</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ── Vulnerability checks ── -->
+  <section id="checks">
+    <h2><span class="icon">🛡️</span> What Gets Tested</h2>
+    <p>Every scan runs checks across 12 OWASP vulnerability categories.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Vulnerability</th><th>Endpoint</th><th>Checks</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>SQL Injection</td><td><code>/search?q=</code></td><td>OR-based payload; normal query scope</td></tr>
+          <tr><td>2</td><td>Reflected XSS</td><td><code>/greet?name=</code></td><td><code>&lt;script&gt;</code> tag; <code>img onerror</code></td></tr>
+          <tr><td>3</td><td>Stored XSS</td><td><code>/post/new</code> → <code>/</code></td><td>Persisted script tag rendered unescaped</td></tr>
+          <tr><td>4</td><td>IDOR / Broken Access</td><td><code>/profile?id=</code></td><td>Unauthenticated access to user 1, 2, 3</td></tr>
+          <tr><td>5</td><td>Command Injection</td><td><code>/ping</code></td><td>Semicolon injection; pipe injection</td></tr>
+          <tr><td>6</td><td>SSRF</td><td><code>/fetch</code></td><td>Server fetches internal API endpoint</td></tr>
+          <tr><td>7</td><td>Path Traversal</td><td><code>/file?name=</code></td><td><code>../go.mod</code> directory escape</td></tr>
+          <tr><td>8</td><td>Insecure File Upload</td><td><code>/upload</code></td><td>HTML file with script accepted &amp; served</td></tr>
+          <tr><td>9</td><td>Open Redirect</td><td><code>/redirect?to=</code></td><td>Redirect to external domain</td></tr>
+          <tr><td>10</td><td>Sensitive Data Exposure</td><td><code>/api/users</code></td><td>Plaintext passwords returned unauthenticated</td></tr>
+          <tr><td>11</td><td>Missing Security Headers</td><td>All</td><td>CSP, X-Frame-Options, HSTS, and more</td></tr>
+          <tr><td>12</td><td>Broken Authentication</td><td><code>/login</code></td><td>No lockout after 10 failed attempts; predictable session tokens</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ── Safety callout ── -->
+  <section id="safety">
+    <h2><span class="icon">⛔</span> Safety &amp; Scope</h2>
+    <div class="callout danger">
+      <span class="callout-icon">🚨</span>
+      <p><strong>For training use only.</strong> The target application is intentionally vulnerable. Never deploy it on a public server or a production network. Only scan systems you own or have explicit written authorization to test.</p>
+    </div>
+    <p>The scanner defaults to <code>http://localhost:8080</code>. To target a different host, pass the URL as the first argument to <code>dast_scan.sh</code>. Always confirm scope before pointing the tool at any shared or production system.</p>
+  </section>
+
+</main>
+
+<footer>
+  DAST-pract &nbsp;·&nbsp; Internal Security Training &nbsp;·&nbsp; Not for production use
+</footer>
+
+</body>
+</html>

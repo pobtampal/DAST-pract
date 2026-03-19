@@ -1,0 +1,56 @@
+- Nikto v2.6.0/
++ Target Host: localhost
++ Target Port: 8080
++ GET /: Suggested security header missing: permissions-policy. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy: 
++ GET /: Suggested security header missing: x-content-type-options. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options: 
++ GET /: Suggested security header missing: content-security-policy. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP: 
++ GET /: Suggested security header missing: referrer-policy. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Referrer-Policy: 
++ GET /: Suggested security header missing: strict-transport-security. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security: 
++ ZUCYSPYG /: Web Server returns a valid response with junk HTTP methods which may cause false positives.
++ GET /agentadmin.php?agentname=': Immobilier agentadmin.php contains multiple SQL injection vulnerabilities. See: CVE‑2002‑2305: 
++ GET /new: This might be interesting.
++ GET /.htpasswd: Contains authorization information.
++ GET /.bash_history: A user's home directory may be set to the web root, the shell history was retrieved. This should not be accessible via the web.
++ GET /.sh_history: A user's home directory may be set to the web root, the shell history was retrieved. This should not be accessible via the web.
+- Nikto v2.6.0/
++ Target Host: localhost
++ Target Port: 8080
++ GET /: Suggested security header missing: content-security-policy. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP: 
++ GET /: Suggested security header missing: referrer-policy. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Referrer-Policy: 
++ GET /: Suggested security header missing: permissions-policy. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy: 
++ GET /: Suggested security header missing: x-content-type-options. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options: 
++ GET /: Suggested security header missing: strict-transport-security. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security: 
++ GAUJDNGH /: Web Server returns a valid response with junk HTTP methods which may cause false positives.
++ GET /agentadmin.php?agentname=': Immobilier agentadmin.php contains multiple SQL injection vulnerabilities. See: CVE‑2002‑2305: 
++ GET /new: This might be interesting.
++ GET /.htpasswd: Contains authorization information.
++ GET /.bash_history: A user's home directory may be set to the web root, the shell history was retrieved. This should not be accessible via the web.
++ GET /.sh_history: A user's home directory may be set to the web root, the shell history was retrieved. This should not be accessible via the web.
++ GET /userdata.json: This might be interesting.
++ GET /login.json: This might be interesting.
++ GET /master.json: This might be interesting.
++ GET /masters.json: This might be interesting.
++ GET /connections.json: This might be interesting.
++ GET /connection.json: This might be interesting.
++ GET /PasswordsData.json: This might be interesting.
++ GET /users.json: This might be interesting.
++ GET /conndb.json: This might be interesting.
++ GET /conn.json: This might be interesting.
++ GET /accounts.json: This might be interesting.
++ GET /JAMonAdmin.jsp: JAMon - Java Application Monitor Admin interface identified. Versions 2.7 and earlier contain XSS vulnerabilities. See: CVE-2013-6235: 
++ GET /: X-Frame-Options header is deprecated and was replaced with the Content-Security-Policy HTTP header with the frame-ancestors directive. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options: 
++ GET /: The X-Content-Type-Options header is not set. This could allow the user agent to render the content of the site in a different fashion to the MIME type. See: https://www.netsparker.com/web-vulnerability-scanner/vulnerabilities/missing-content-type-header/: 
++ GET /userdata.json: This might be interesting.
++ GET /login.json: This might be interesting.
++ GET /master.json: This might be interesting.
++ GET /masters.json: This might be interesting.
++ GET /connections.json: This might be interesting.
++ GET /connection.json: This might be interesting.
++ GET /PasswordsData.json: This might be interesting.
++ GET /users.json: This might be interesting.
++ GET /conndb.json: This might be interesting.
++ GET /conn.json: This might be interesting.
++ GET /accounts.json: This might be interesting.
++ GET /JAMonAdmin.jsp: JAMon - Java Application Monitor Admin interface identified. Versions 2.7 and earlier contain XSS vulnerabilities. See: CVE-2013-6235: 
++ GET /: X-Frame-Options header is deprecated and was replaced with the Content-Security-Policy HTTP header with the frame-ancestors directive. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options: 
++ GET /: The X-Content-Type-Options header is not set. This could allow the user agent to render the content of the site in a different fashion to the MIME type. See: https://www.netsparker.com/web-vulnerability-scanner/vulnerabilities/missing-content-type-header/: 

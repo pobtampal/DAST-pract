@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DAST-pract — How It Works</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      line-height: 1.7;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #1a1f2e 0%, #0f1117 100%);
+      border-bottom: 1px solid #1e293b;
+      padding: 48px 40px 40px;
+    }
+    .header-inner { max-width: 960px; margin: 0 auto; }
+    .badge {
+      display: inline-block;
+      background: #7c3aed;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 4px;
+      margin-bottom: 16px;
+    }
+    header h1 { font-size: 2.4rem; font-weight: 700; color: #f8fafc; margin-bottom: 10px; }
+    header h1 span { color: #a78bfa; }
+    header p { font-size: 1.05rem; color: #94a3b8; max-width: 640px; }
+
+    /* ── Nav ── */
+    nav {
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      padding: 0 40px;
+    }
+    nav ul { max-width: 960px; margin: 0 auto; list-style: none; display: flex; gap: 4px; }
+    nav a {
+      display: block; padding: 14px 16px;
+      color: #94a3b8; text-decoration: none;
+      font-size: 0.9rem; font-weight: 500;
+      border-bottom: 2px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    nav a:hover { color: #a78bfa; border-bottom-color: #a78bfa; }
+    nav a.active { color: #a78bfa; border-bottom-color: #a78bfa; }
+
+    /* ── Main ── */
+    main { max-width: 960px; margin: 0 auto; padding: 48px 40px; }
+    section { margin-bottom: 60px; }
+    h2 {
+      font-size: 1.5rem; font-weight: 700; color: #f1f5f9;
+      margin-bottom: 20px; padding-bottom: 10px;
+      border-bottom: 1px solid #1e293b;
+      display: flex; align-items: center; gap: 10px;
+    }
+    h2 .icon {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; background: #7c3aed; border-radius: 8px; font-size: 0.95rem;
+    }
+    h3 { font-size: 1.05rem; font-weight: 600; color: #cbd5e1; margin: 24px 0 10px; }
+    p { color: #94a3b8; margin-bottom: 12px; }
+
+    /* ── Architecture diagram ── */
+    .arch {
+      background: #0a0d14;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      flex-wrap: wrap;
+      row-gap: 24px;
+    }
+    .arch-box {
+      background: #1a1f2e;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 18px 22px;
+      text-align: center;
+      min-width: 160px;
+    }
+    .arch-box .ab-icon { font-size: 1.8rem; margin-bottom: 8px; }
+    .arch-box .ab-label { font-size: 0.78rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .arch-box .ab-name { font-size: 0.95rem; font-weight: 600; color: #e2e8f0; }
+    .arch-box .ab-sub { font-size: 0.8rem; color: #64748b; margin-top: 2px; }
+    .arch-arrow {
+      color: #334155;
+      font-size: 1.8rem;
+      padding: 0 12px;
+      flex-shrink: 0;
+    }
+    .arch-box.purple { border-color: #6d28d9; }
+    .arch-box.blue   { border-color: #0369a1; }
+    .arch-box.green  { border-color: #166534; }
+
+    /* ── Phase cards ── */
+    .phases { display: flex; flex-direction: column; gap: 2px; }
+    .phase {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 0;
+      background: #1a1f2e;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .phase:hover { border-color: #334155; }
+    .phase-num {
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #7c3aed;
+      border-right: 1px solid #1e293b;
+    }
+    .phase-body { padding: 18px 22px; }
+    .phase-body h4 { font-size: 0.95rem; font-weight: 600; color: #f1f5f9; margin-bottom: 6px; }
+    .phase-body p { font-size: 0.88rem; margin: 0; }
+
+    /* ── Vuln spotlight cards ── */
+    .vuln-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .vuln-card {
+      background: #1a1f2e;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 20px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .vuln-card:hover { border-color: #334155; transform: translateY(-2px); }
+    .vuln-card-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .vuln-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+    .tag-critical { background: #450a0a; color: #fca5a5; border: 1px solid #b91c1c; }
+    .tag-high     { background: #431407; color: #fdba74; border: 1px solid #c2410c; }
+    .tag-medium   { background: #422006; color: #fcd34d; border: 1px solid #b45309; }
+    .vuln-card h4 { font-size: 0.93rem; font-weight: 600; color: #f1f5f9; }
+    .vuln-card p  { font-size: 0.85rem; color: #64748b; margin-bottom: 10px; }
+    .vuln-card .endpoint {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.8rem;
+      color: #38bdf8;
+      background: #0a0d14;
+      border: 1px solid #1e293b;
+      padding: 3px 8px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+    .vuln-card .payload {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.78rem;
+      color: #ef4444;
+      background: #1c0a0a;
+      border: 1px solid #450a0a;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-top: 10px;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* ── Code blocks ── */
+    .code-block {
+      background: #0a0d14;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 14px 0;
+    }
+    .code-block-header {
+      background: #1a1f2e;
+      padding: 8px 16px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #64748b;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      border-bottom: 1px solid #1e293b;
+    }
+    .code-block pre {
+      padding: 16px 18px;
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+      font-size: 0.85rem;
+      line-height: 1.8;
+      overflow-x: auto;
+      color: #e2e8f0;
+    }
+    .kw   { color: #a78bfa; }
+    .fn   { color: #38bdf8; }
+    .str  { color: #34d399; }
+    .cmt  { color: #475569; }
+    .num  { color: #fb923c; }
+
+    /* ── Callout ── */
+    .callout {
+      border-radius: 10px; padding: 16px 20px;
+      margin: 16px 0; display: flex; gap: 12px; align-items: flex-start;
+    }
+    .callout.info  { background: #0c1a2e; border: 1px solid #1d4ed8; }
+    .callout.warn  { background: #1c1209; border: 1px solid #b45309; }
+    .callout-icon  { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+    .callout p     { margin: 0; font-size: 0.9rem; }
+    .callout.info p { color: #93c5fd; }
+    .callout.warn p { color: #fcd34d; }
+
+    code {
+      background: #0a0d14;
+      border: 1px solid #1e293b;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.82rem;
+      color: #a78bfa;
+    }
+
+    /* ── Report flow ── */
+    .report-flow {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .rf-step {
+      background: #1a1f2e;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 18px 16px;
+      text-align: center;
+    }
+    .rf-step .rf-icon { font-size: 1.6rem; margin-bottom: 10px; }
+    .rf-step h4 { font-size: 0.88rem; font-weight: 600; color: #f1f5f9; margin-bottom: 4px; }
+    .rf-step p  { font-size: 0.82rem; color: #64748b; margin: 0; }
+    .rf-arrow   { display: flex; align-items: center; justify-content: center; color: #334155; font-size: 1.4rem; }
+
+    footer {
+      border-top: 1px solid #1e293b;
+      text-align: center;
+      padding: 32px 40px;
+      color: #475569;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="badge">Internal — Security Training</div>
+    <h1>DAST-pract <span>How It Works</span></h1>
+    <p>A technical walkthrough of the scanner's architecture, scan phases, vulnerability detection logic, and report generation.</p>
+  </div>
+</header>
+
+<nav>
+  <ul>
+    <li><a href="usage-guide.html">Usage Guide</a></li>
+    <li><a href="how-it-works.html" class="active">How It Works</a></li>
+  </ul>
+</nav>
+
+<main>
+
+  <!-- ── Overview ── -->
+  <section id="overview">
+    <h2><span class="icon">🔭</span> Overview</h2>
+    <p>DAST-pract is a <strong>Dynamic Application Security Testing</strong> environment made of two parts that run alongside each other: a deliberately vulnerable web application that acts as the target, and a set of scanners that probe it for weaknesses.</p>
+    <p>Unlike SAST (static analysis), DAST tests the <em>running application</em> by sending real HTTP requests and inspecting real HTTP responses — exactly what an attacker would do.</p>
+
+    <div class="arch" style="margin-top:24px;">
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="arch-box purple">
+          <div class="ab-icon">🔍</div>
+          <div class="ab-label">Scanner A</div>
+          <div class="ab-name">dast_scan.sh</div>
+          <div class="ab-sub">Bash + curl + Nikto/sqlmap/ZAP</div>
+        </div>
+        <div class="arch-box purple">
+          <div class="ab-icon">🧪</div>
+          <div class="ab-label">Scanner B</div>
+          <div class="ab-name">dast_test.go</div>
+          <div class="ab-sub">Go testing.T</div>
+        </div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box blue">
+        <div class="ab-icon">🌐</div>
+        <div class="ab-label">Target App</div>
+        <div class="ab-name">main.go</div>
+        <div class="ab-sub">Go HTTP · :8080</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box green">
+        <div class="ab-icon">📄</div>
+        <div class="ab-label">Output</div>
+        <div class="ab-name">dast-reports/</div>
+        <div class="ab-sub">scan_*.html · nikto.txt · sqlmap/ · zap.html</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Scan Phases ── -->
+  <section id="phases">
+    <h2><span class="icon">📡</span> Scan Phases</h2>
+    <p>Every scan run executes the same sequence of phases automatically.</p>
+    <div class="phases">
+      <div class="phase">
+        <div class="phase-num">0</div>
+        <div class="phase-body">
+          <h4>Connectivity Check</h4>
+          <p>Before any probing begins, the scanner sends a <code>GET /</code> request to confirm the target application is reachable. If it fails, the scan exits with a helpful message instead of producing a misleading all-pass result.</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-num">1</div>
+        <div class="phase-body">
+          <h4>Injection Checks — SQL &amp; Command</h4>
+          <p>The scanner injects known attack payloads (e.g. <code>' OR '1'='1</code> for SQL, <code>; echo INJECTED</code> for shell) into input parameters, then searches the HTTP response body for evidence that the payload was executed or data was leaked.</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-num">2</div>
+        <div class="phase-body">
+          <h4>Cross-Site Scripting Checks — Reflected &amp; Stored</h4>
+          <p>Reflected XSS: a script tag is sent in a query parameter; the scanner checks whether it appears <em>unescaped</em> in the response HTML. Stored XSS: a post is created with embedded JavaScript, then the home page is fetched to see if the script was persisted and rendered.</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-num">3</div>
+        <div class="phase-body">
+          <h4>Access Control &amp; Authentication Checks</h4>
+          <p>IDOR: profile endpoints are fetched without a session cookie to see if user data is returned. Broken auth: 10 failed logins are attempted to check for rate limiting; a crafted <code>alice_session</code> cookie is sent to test whether predictable tokens are accepted.</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-num">4</div>
+        <div class="phase-body">
+          <h4>Server-Side Vulnerability Checks — SSRF, Path Traversal, Open Redirect</h4>
+          <p>SSRF: the server's <code>/fetch</code> endpoint is instructed to request an internal URL; the scanner looks for sensitive data in the response. Path traversal: <code>../go.mod</code> is requested via the file endpoint. Open redirect: the <code>/redirect</code> endpoint is given an external domain and the <code>Location</code> header is inspected.</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-num">5</div>
+        <div class="phase-body">
+          <h4>Data Exposure &amp; File Upload Checks</h4>
+          <p>The <code>/api/users</code> endpoint is called unauthenticated to check for plaintext credentials. An HTML file containing a script tag is uploaded and then served back; if the script survives, both upload validation and serving are flagged as vulnerable.</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-num">6</div>
+        <div class="phase-body">
+          <h4>Security Header Inspection</h4>
+          <p>A HEAD request is sent to the root and the response headers are examined for the five most critical security headers: <code>Content-Security-Policy</code>, <code>X-Frame-Options</code>, <code>X-Content-Type-Options</code>, <code>Strict-Transport-Security</code>, and <code>Referrer-Policy</code>. Missing any is a FAIL. Session cookie flags (<code>HttpOnly</code>, <code>Secure</code>) are also checked.</p>
+        </div>
+      </div>
+      <div class="phase">
+        <div class="phase-num">7</div>
+        <div class="phase-body">
+          <h4>External Tool Scans — Nikto, sqlmap, OWASP ZAP</h4>
+          <p>With all three tools now installed, the scanner automatically hands off to each one and saves their output into <code>dast-reports/</code>. <strong>Nikto</strong> probes the web server for misconfigurations and known vulnerabilities. <strong>sqlmap</strong> performs deep SQL injection analysis on <code>/search</code>. <strong>OWASP ZAP</strong> spiders the entire app and produces a severity-rated HTML report.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Report generation ── -->
+  <section id="reports">
+    <h2><span class="icon">📄</span> Report Generation</h2>
+    <p>A new report is created for every scan run so results from different scans can be compared over time.</p>
+
+    <div class="report-flow">
+      <div class="rf-step">
+        <div class="rf-icon">▶️</div>
+        <h4>Scan starts</h4>
+        <p>Creates <code>./dast-reports/</code>; registers <code>trap write_report EXIT</code> to guarantee the report is saved even on early exit</p>
+      </div>
+      <div class="rf-arrow">→</div>
+      <div class="rf-step">
+        <div class="rf-icon">🔍</div>
+        <h4>Probes run</h4>
+        <p>Each check writes PASS / FAIL to stdout in real time</p>
+      </div>
+      <div class="rf-arrow">→</div>
+      <div class="rf-step">
+        <div class="rf-icon">🛠️</div>
+        <h4>Tools run &amp; write files</h4>
+        <p>Nikto → <code>nikto.txt</code><br>sqlmap → <code>sqlmap/</code><br>ZAP → <code>zap.html</code></p>
+      </div>
+      <div class="rf-arrow">→</div>
+      <div class="rf-step">
+        <div class="rf-icon">📊</div>
+        <h4>HTML report saved</h4>
+        <p>Timestamped <code>scan_*.html</code> written to <code>dast-reports/</code>; summary printed to terminal</p>
+      </div>
+    </div>
+
+    <div class="callout info" style="margin-top:20px;">
+      <span class="callout-icon">ℹ️</span>
+      <p>Every scan produces a <code>scan_YYYY-MM-DD_HH-MM-SS.html</code> report automatically — no external tools required for this. Nikto, sqlmap, and ZAP are now installed and add their own output files on top. The scanner exits with code <code>0</code> if all checks pass, and <code>1</code> if any fail, making it compatible with CI/CD pipelines.</p>
+    </div>
+  </section>
+
+  <!-- ── Vulnerability Spotlights ── -->
+  <section id="vulns">
+    <h2><span class="icon">🎯</span> Vulnerability Spotlights</h2>
+    <p>Each vulnerability has a dedicated endpoint in the target app and a corresponding check in the scanner. Here are six key examples.</p>
+
+    <div class="vuln-grid">
+      <div class="vuln-card">
+        <div class="vuln-card-top">
+          <span class="vuln-tag tag-critical">Critical</span>
+          <h4>SQL Injection</h4>
+        </div>
+        <p>The app's search simulates a SQL query. The scanner sends an OR-based boolean payload and checks whether all users are returned.</p>
+        <span class="endpoint">GET /search?q=</span>
+        <div class="payload">' OR '1'='1</div>
+      </div>
+
+      <div class="vuln-card">
+        <div class="vuln-card-top">
+          <span class="vuln-tag tag-critical">Critical</span>
+          <h4>Command Injection</h4>
+        </div>
+        <p>The <code>/ping</code> endpoint passes user input directly to <code>/bin/sh -c</code>. Semicolons and pipes allow arbitrary command chaining.</p>
+        <span class="endpoint">POST /ping</span>
+        <div class="payload">host=127.0.0.1; echo INJECTED</div>
+      </div>
+
+      <div class="vuln-card">
+        <div class="vuln-card-top">
+          <span class="vuln-tag tag-critical">Critical</span>
+          <h4>Reflected XSS</h4>
+        </div>
+        <p>The <code>name</code> parameter is concatenated directly into HTML using an unsafe template function. Script tags survive into the response.</p>
+        <span class="endpoint">GET /greet?name=</span>
+        <div class="payload">&lt;script&gt;alert(1)&lt;/script&gt;</div>
+      </div>
+
+      <div class="vuln-card">
+        <div class="vuln-card-top">
+          <span class="vuln-tag tag-high">High</span>
+          <h4>SSRF</h4>
+        </div>
+        <p>The server fetches any URL supplied by the client. The scanner points it at the internal <code>/api/users</code> endpoint and looks for leaked passwords.</p>
+        <span class="endpoint">POST /fetch</span>
+        <div class="payload">url=http://localhost:8080/api/users</div>
+      </div>
+
+      <div class="vuln-card">
+        <div class="vuln-card-top">
+          <span class="vuln-tag tag-high">High</span>
+          <h4>Path Traversal</h4>
+        </div>
+        <p>The file endpoint joins the <code>name</code> param to an uploads directory without sanitizing <code>../</code> sequences, exposing arbitrary files.</p>
+        <span class="endpoint">GET /file?name=</span>
+        <div class="payload">../go.mod</div>
+      </div>
+
+      <div class="vuln-card">
+        <div class="vuln-card-top">
+          <span class="vuln-tag tag-medium">Medium</span>
+          <h4>Missing Security Headers</h4>
+        </div>
+        <p>All responses lack the five critical HTTP security headers. The scanner performs a HEAD request and checks each header by name.</p>
+        <span class="endpoint">HEAD /</span>
+        <div class="payload">CSP, X-Frame-Options, HSTS,
+X-Content-Type-Options,
+Referrer-Policy — all absent</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── How detection works ── -->
+  <section id="detection">
+    <h2><span class="icon">⚙️</span> Detection Logic</h2>
+    <p>All checks follow the same pattern: send a crafted request, inspect the response, assert on an expected condition.</p>
+
+    <h3>Bash script pattern</h3>
+    <div class="code-block">
+      <div class="code-block-header">dast_scan.sh — SQL Injection check</div>
+      <pre><span class="cmt"># 1. Send the payload</span>
+body=$(<span class="fn">curl</span> -sf <span class="str">"$BASE/search?q=%27+OR+%271%27%3D%271"</span>)
+
+<span class="cmt"># 2. Inspect the response</span>
+<span class="kw">if</span> <span class="fn">echo</span> <span class="str">"$body"</span> | <span class="fn">grep</span> -q <span class="str">"admin"</span> && \
+   <span class="fn">echo</span> <span class="str">"$body"</span> | <span class="fn">grep</span> -q <span class="str">"alice"</span>; <span class="kw">then</span>
+  <span class="cmt"># 3. Record result</span>
+  <span class="fn">fail</span> <span class="str">"SQLi: OR-based payload dumps all users"</span>
+<span class="kw">else</span>
+  <span class="fn">pass</span> <span class="str">"SQLi: OR-based payload rejected"</span>
+<span class="kw">fi</span></pre>
+    </div>
+
+    <h3>Go test pattern</h3>
+    <div class="code-block">
+      <div class="code-block-header">dast_test.go — Reflected XSS check</div>
+      <pre><span class="kw">func</span> <span class="fn">TestReflectedXSS</span>(t *testing.T) {
+    <span class="cmt">// 1. Send the payload</span>
+    body := <span class="fn">get</span>(t, base+<span class="str">"/greet?name=%3Cscript%3Ealert%281%29%3C%2Fscript%3E"</span>)
+
+    <span class="cmt">// 2. Inspect the response</span>
+    <span class="cmt">// 3. Assert on the condition</span>
+    <span class="fn">assertContains</span>(t, body, <span class="str">"&lt;script&gt;alert(1)&lt;/script&gt;"</span>,
+        <span class="str">"[FAIL] Reflected XSS: &lt;script&gt; tag reflected unescaped"</span>)
+}</pre>
+    </div>
+
+    <div class="callout warn">
+      <span class="callout-icon">⚠️</span>
+      <p>Detection is <strong>evidence-based</strong>: a vulnerability is only flagged when the scanner observes concrete proof in the response (e.g., a reflected payload, leaked data, a missing header). There are no guesses or assumptions.</p>
+    </div>
+  </section>
+
+  <!-- ── Target app internals ── -->
+  <section id="target">
+    <h2><span class="icon">🏗️</span> Target Application Internals</h2>
+    <p>The target is a single Go file (<code>main.go</code>) using only the standard library. Each vulnerability is a deliberate design choice for training purposes.</p>
+
+    <div class="vuln-grid" style="grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));">
+      <div class="vuln-card">
+        <div class="card-icon" style="font-size:1.4rem; margin-bottom:8px;">🗄️</div>
+        <h4>In-Memory Database</h4>
+        <p style="font-size:0.85rem;">Three hardcoded users (admin, alice, bob) stored in a Go slice. No persistence — restarting the app resets state. Passwords are stored in plaintext.</p>
+      </div>
+      <div class="vuln-card">
+        <div class="card-icon" style="font-size:1.4rem; margin-bottom:8px;">🔑</div>
+        <h4>Predictable Sessions</h4>
+        <p style="font-size:0.85rem;">Session tokens are generated as <code>username_session</code> (e.g., <code>alice_session</code>). Any client can forge a valid session without knowing the password.</p>
+      </div>
+      <div class="vuln-card">
+        <div class="card-icon" style="font-size:1.4rem; margin-bottom:8px;">📝</div>
+        <h4>Unsafe Templates</h4>
+        <p style="font-size:0.85rem;">A custom <code>unescaped</code> template function bypasses Go's built-in HTML escaping, allowing stored XSS via user-submitted post content.</p>
+      </div>
+      <div class="vuln-card">
+        <div class="card-icon" style="font-size:1.4rem; margin-bottom:8px;">🐚</div>
+        <h4>Shell Passthrough</h4>
+        <p style="font-size:0.85rem;">The ping handler calls <code>/bin/sh -c "ping " + userInput</code> directly, making shell metacharacters like <code>;</code> and <code>|</code> dangerous.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  DAST-pract &nbsp;·&nbsp; Internal Security Training &nbsp;·&nbsp; Not for production use
+</footer>
+
+</body>
+</html>

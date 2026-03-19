@@ -5,12 +5,25 @@
 
 set -euo pipefail
 
+export PATH="$PATH:/opt/homebrew/bin:/Users/pobtampal/Library/Python/3.9/bin"
+
+# ── Tool check ────────────────────────────────────────────────────────────────
+missing=()
+command -v nikto    &>/dev/null || missing+=("nikto")
+command -v sqlmap   &>/dev/null || missing+=("sqlmap")
+command -v zap-cli  &>/dev/null || missing+=("zap-cli")
+if [ ${#missing[@]} -gt 0 ]; then
+  echo "ERROR: tools must be installed: ${missing[*]}"
+  exit 1
+fi
+
 BASE="${1:-http://localhost:8080}"
 REPORT_DIR="./dast-reports"
 TIMESTAMP=$(date +"%Y-%m-%d_%H-%M-%S")
 REPORT_FILE="$REPORT_DIR/scan_$TIMESTAMP.html"
 mkdir -p "$REPORT_DIR"
 PASS=0; FAIL=0
+SCANNER="Custom Script"
 trap write_report EXIT
 
 c_red='\033[0;31m'; c_green='\033[0;32m'; c_yellow='\033[1;33m'; c_reset='\033[0m'
@@ -18,7 +31,7 @@ c_red='\033[0;31m'; c_green='\033[0;32m'; c_yellow='\033[1;33m'; c_reset='\033[0
 # ── Report helpers ────────────────────────────────────────────────────────────
 REPORT_ROWS=""
 report_row() {
-  local status="$1" label="$2" detail="$3"
+  local status="$1" label="$2" detail="$3" scanner="${4:-Custom Script}"
   local color class
   if [ "$status" = "PASS" ]; then
     color="#22c55e"; class="pass"
@@ -27,13 +40,13 @@ report_row() {
   else
     color="#f59e0b"; class="info"
   fi
-  REPORT_ROWS+="<tr class=\"$class\"><td><span class=\"badge\" style=\"background:${color}20;color:$color;border:1px solid ${color}40\">$status</span></td><td>$label</td><td>$detail</td></tr>"
+  REPORT_ROWS+="<tr class=\"$class\"><td><span class=\"badge\" style=\"background:${color}20;color:$color;border:1px solid ${color}40\">$status</span></td><td>$label</td><td>$detail</td><td><span class=\"scanner-tag\">$scanner</span></td></tr>"
 }
 
-pass()   { echo -e "${c_green}[PASS]${c_reset} $1"; ((PASS++)); report_row "PASS" "$1" "${2:-}"; }
-fail()   { echo -e "${c_red}[FAIL]${c_reset} $1"; ((FAIL++)); report_row "FAIL" "$1" "${2:-}"; }
-info()   { echo -e "${c_yellow}[INFO]${c_reset} $1"; report_row "INFO" "$1" "${2:-}"; }
-header() { echo -e "\n${c_yellow}━━━ $1 ━━━${c_reset}"; REPORT_ROWS+="<tr class=\"section-header\"><td colspan=\"3\">$1</td></tr>"; }
+pass()   { echo -e "${c_green}[PASS]${c_reset} $1"; ((PASS++)); report_row "PASS" "$1" "${2:-}" "$SCANNER"; }
+fail()   { echo -e "${c_red}[FAIL]${c_reset} $1"; ((FAIL++)); report_row "FAIL" "$1" "${2:-}" "$SCANNER"; }
+info()   { echo -e "${c_yellow}[INFO]${c_reset} $1"; report_row "INFO" "$1" "${2:-}" "$SCANNER"; }
+header() { echo -e "\n${c_yellow}━━━ $1 ━━━${c_reset}"; REPORT_ROWS+="<tr class=\"section-header\"><td colspan=\"4\">$1</td></tr>"; }
 
 write_report() {
   local total=$((PASS + FAIL))
@@ -86,6 +99,7 @@ write_report() {
     tbody td{padding:12px 16px;color:#94a3b8;vertical-align:middle}
     tbody td:nth-child(2){color:#e2e8f0;font-weight:500}
     .badge{display:inline-block;padding:3px 8px;border-radius:4px;font-size:0.75rem;font-weight:700;letter-spacing:0.5px}
+    .scanner-tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:0.72rem;font-weight:600;background:#1e293b;color:#94a3b8;border:1px solid #334155}
     footer{border-top:1px solid #1e293b;text-align:center;padding:28px;color:#475569;font-size:0.82rem}
   </style>
 </head>
@@ -114,7 +128,7 @@ write_report() {
   <h2>Check Results</h2>
   <div class="table-wrap">
     <table>
-      <thead><tr><th style="width:80px">Status</th><th>Check</th><th>Detail</th></tr></thead>
+      <thead><tr><th style="width:80px">Status</th><th>Check</th><th>Detail</th><th style="width:130px">Scanner</th></tr></thead>
       <tbody>$REPORT_ROWS</tbody>
     </table>
   </div>
@@ -132,6 +146,8 @@ if ! curl -sf "$BASE" -o /dev/null; then
   echo "App is not running at $BASE. Start it with: go run main.go"; exit 1
 fi
 pass "App reachable at $BASE"
+
+SCANNER="Custom Script"
 
 # ── 1. SQL Injection ──────────────────────────────────────────────────────────
 header "1. SQL Injection"
@@ -293,35 +309,28 @@ else
   pass "Broken auth: forged session token rejected"
 fi
 
-# ── Optional: Tool-based scans (if installed) ─────────────────────────────────
-header "Optional: External Tools"
+# ── External Tool Scans ────────────────────────────────────────────────────────
+header "12. Nikto Scan"
+SCANNER="Nikto"
+info "Running Nikto scan (output → $REPORT_DIR/nikto.txt)..."
+nikto -h "$BASE" -output "$REPORT_DIR/nikto.txt" -Format txt -nointeractive 2>&1 | tail -5
+mv -f "$REPORT_DIR/nikto.txt.txt" "$REPORT_DIR/nikto.txt" 2>/dev/null || true
+info "Nikto results saved → $REPORT_DIR/nikto.txt"
 
-export PATH="$PATH:/opt/homebrew/bin:/Users/pobtampal/Library/Python/3.9/bin"
+header "13. sqlmap Scan"
+SCANNER="sqlmap"
+info "Running sqlmap on /search (output → $REPORT_DIR/sqlmap/)..."
+sqlmap -u "$BASE/search?q=test" --batch --level=1 --risk=1 \
+  --output-dir="$REPORT_DIR/sqlmap" 2>&1 | tail -5
+info "sqlmap results saved → $REPORT_DIR/sqlmap/"
 
-if command -v nikto &>/dev/null; then
-  info "Running Nikto scan (output → $REPORT_DIR/nikto.txt)..."
-  nikto -h "$BASE" -output "$REPORT_DIR/nikto.txt" -Format txt -nointeractive 2>&1 | tail -5
-  mv -f "$REPORT_DIR/nikto.txt.txt" "$REPORT_DIR/nikto.txt" 2>/dev/null || true
-else
-  info "nikto not installed — skip (brew install nikto)"
-fi
-
-if command -v sqlmap &>/dev/null; then
-  info "Running sqlmap on /search (output → $REPORT_DIR/sqlmap/)..."
-  sqlmap -u "$BASE/search?q=test" --batch --level=1 --risk=1 \
-    --output-dir="$REPORT_DIR/sqlmap" 2>&1 | tail -5
-else
-  info "sqlmap not installed — skip (pip install sqlmap)"
-fi
-
-if command -v zap-cli &>/dev/null; then
-  info "Running OWASP ZAP baseline scan (output → $REPORT_DIR/zap.html)..."
-  zap-cli quick-scan --spider --self-contained \
-    --start-options "-config api.disablekey=true" \
-    -r "$REPORT_DIR/zap.html" --url "$BASE" 2>&1 | tail -5
-else
-  info "zap-cli not installed — skip (see https://www.zaproxy.org/)"
-fi
+header "14. OWASP ZAP Scan"
+SCANNER="OWASP ZAP"
+info "Running OWASP ZAP baseline scan (output → $REPORT_DIR/zap.html)..."
+zap-cli quick-scan --spider --self-contained \
+  --start-options "-config api.disablekey=true" \
+  -r "$REPORT_DIR/zap.html" --url "$BASE" 2>&1 | tail -5
+info "ZAP results saved → $REPORT_DIR/zap.html"
 
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""
